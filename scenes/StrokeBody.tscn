@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b0ij4xoliwjls"]
+
+[ext_resource type="Script" uid="uid://cjvymrc3klw1b" path="res://scripts/game/StrokeBody.gd" id="1_ysntn"]
+
+[sub_resource type="GDScript" id="GDScript_o5qli"]
+
+[node name="StrokeBody" type="RigidBody2D" unique_id=1738091403]
+gravity_scale = 0.169
+script = ExtResource("1_ysntn")
+
+[node name="Line2D" type="Line2D" parent="." unique_id=1478687772]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=61845082]
+script = SubResource("GDScript_o5qli")
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="." unique_id=1318672994]

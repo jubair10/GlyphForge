@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://155xx7s6y6ta"]
+
+[sub_resource type="GDScript" id="GDScript_sgp6g"]
+resource_name = "scripts/main.gd"
+script/source = "extends Node2D
+
+var  MouseTracking = preload(\"res://scripts/core/MouseTracking.gd\").new()
+var  StrokeBodyScene = preload(\"res://scenes/StrokeBody.tscn\")
+
+@onready var line: Line2D = $Line2D
+
+func _ready() -> void:
+	line.antialiased = true
+	line.width = 2
+	MouseTracking.stroke_finished.connect(create_stroke)
+
+
+func _process(delta: float) -> void:
+	pass
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var mpos = make_input_local(event).position
+				MouseTracking.start_stroke()
+				MouseTracking.add_points(mpos)
+			else: 
+				MouseTracking.finish_stroke()
+	elif  event is InputEventMouseMotion:
+		if MouseTracking.is_drawing:
+			var mpos = make_input_local(event).position
+			MouseTracking.add_points(mpos)
+			line.points = PackedVector2Array(MouseTracking.mposes)
+			
+			
+
+func create_stroke(data: Dictionary) -> void:
+	print(\"Raw: \", data.raw_points.size())
+	print(\"Resampled: \", data.sampled.size())
+	print(\"Simplified: \", data.simplified.size())
+	print(\"Timestamps: \", data.timestamps.size())
+	
+	line.points = PackedVector2Array(data.simplified)
+	if data.simplified.size() < 3:
+		return 
+		
+	var body = StrokeBodyScene.instantiate()
+	body.get_node(\"Line2D\").width = line.width
+	add_child(body)
+	body.initialize(PackedVector2Array(data.simplified))
+"
+
+[node name="Main" type="Node2D" unique_id=1841360925]
+script = SubResource("GDScript_sgp6g")
+
+[node name="Line2D" type="Line2D" parent="." unique_id=1285122943]
